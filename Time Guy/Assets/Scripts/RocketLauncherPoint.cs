@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Animations;
@@ -67,14 +67,29 @@ public class RocketLauncherPoint : MonoBehaviour
     {
         float inx = Input.GetAxis("Horizontal1");
         float iny = Input.GetAxis("Vertical1");
-        //Debug.Log(inx + "," + iny);
-        float angle = Mathf.Atan2(iny, inx) * Mathf.Rad2Deg + 90;
-        if (inx !=0 && iny != 0)
-        {
-            rb.rotation = angle;
-        }
-        //Debug.Log(angle);
 
+        // Detect if gamepad is being used
+        bool isGamepad = (Mathf.Abs(inx) > 0.1f || Mathf.Abs(iny) > 0.1f);
+
+        float angle = rb.rotation;
+
+        if (isGamepad)
+        {
+            // Gamepad Aiming
+            angle = Mathf.Atan2(iny, inx) * Mathf.Rad2Deg + 90;
+        }
+        else
+        {
+            // Mouse Aiming
+            if (cam != null)
+            {
+                Vector3 mousePos = cam.ScreenToWorldPoint(Input.mousePosition);
+                Vector2 direction = (Vector2)mousePos - rb.position;
+                angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 90;
+            }
+        }
+
+        rb.rotation = angle;
 
         Vector2 handLoc = new Vector2(Guyloc.position.x + handChange.x, Guyloc.position.y + handChange.y);
         rb.MovePosition(handLoc);

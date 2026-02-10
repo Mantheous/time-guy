@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,7 +12,8 @@ public class RocketLaunch : MonoBehaviour
     public int MaxRockets;
     void Update()
     {
-        if(Input.GetButtonDown("Fire4"))
+        // Support for Gamepad (Fire4/RB) and Mouse (Left Click)
+        if(Input.GetButtonDown("Fire4") || Input.GetMouseButtonDown(0))
         {
             if (bulletCount <= MaxRockets)
             {

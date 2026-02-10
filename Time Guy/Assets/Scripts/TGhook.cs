@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,12 +23,27 @@ public class TGhook : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetMouseButtonDown(1))
+        float inx = Input.GetAxis("Horizontal1");
+        float iny = Input.GetAxis("Vertical1");
+        bool isGamepad = (Mathf.Abs(inx) > 0.1f || Mathf.Abs(iny) > 0.1f);
+
+        if (isGamepad)
+        {
+             Vector3 aimDir = new Vector3(inx, iny, 0).normalized;
+             targetPos = transform.position + aimDir * 10f;
+        }
+        else
+        {
+             targetPos = cam.ScreenToWorldPoint(Input.mousePosition);
+             targetPos.z = 0;
+        }
+
+        if (Input.GetMouseButtonDown(1) || Input.GetButtonDown("Fire2"))
         {
             Fire();
         }
 
-        if (!Input.GetMouseButton(1))
+        if (!Input.GetMouseButton(1) && !Input.GetButton("Fire2"))
         {
             //joint.enabled = false;
             //tgmove.groundSet(false);
@@ -37,10 +52,8 @@ public class TGhook : MonoBehaviour
 
     void Fire()
     {
-        
-        Debug.Log("Left");
-        targetPos = cam.ScreenToWorldPoint(Input.mousePosition);
-        targetPos.z = 0;
+        Debug.Log("Fire Hook");
+        // targetPos is already set in Update
         RaycastHit2D hit = Physics2D.Raycast(transform.position, targetPos-transform.position, Mathf.Infinity, hookMask);
 
         if (hit.collider != null)
